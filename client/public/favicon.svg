@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BOOKTORA">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C3AED" />
+      <stop offset="1" stop-color="#4C1D95" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B1B3A" />
+  <path d="M19 18h14a8 8 0 0 1 8 8v22a8 8 0 0 0-8-8H19z" fill="url(#g)" />
+  <path d="M45 18H31a8 8 0 0 0-8 8v22a8 8 0 0 1 8-8h14z" fill="#FFFFFF" fill-opacity="0.92" />
+  <circle cx="38" cy="27" r="3.2" fill="#7C3AED" />
+</svg>
