@@ -87,8 +87,17 @@ export function createApp({ authLimiters } = {}) {
 
   app.use('/api', apiLimiter, createApiRouter({ authLimiters }));
 
-  app.use(notFoundHandler);
-  app.use(errorHandler);
+// Health check endpoint
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'ok',
+    service: 'booktora-api',
+  });
+});
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
   return app;
 }
