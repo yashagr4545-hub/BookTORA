@@ -1,6 +1,6 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { MapPin, CalendarDays, Clock, ArrowRight } from 'lucide-react';
+import { MapPin, CalendarDays, Clock, ArrowRight, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -13,6 +13,7 @@ import { getCategoryMeta } from '@/data/categories';
 
 export function EventDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
 
   const query = useQuery({
     queryKey: ['event', slug],
@@ -22,7 +23,8 @@ export function EventDetailsPage() {
 
   if (query.isPending) {
     return (
-      <div className="container-page py-8">
+      <div className="container-page py-8" role="status" aria-busy="true" aria-live="polite">
+        <span className="sr-only">Loading event details</span>
         <Skeleton className="mb-6 h-64 w-full rounded-2xl" />
         <Skeleton className="mb-4 h-8 w-2/3" />
         <Skeleton className="h-4 w-1/2" />
@@ -44,6 +46,14 @@ export function EventDetailsPage() {
 
   const event = query.data.event;
   const category = getCategoryMeta(event.category);
+  const venueAddress = [
+    event.venue.addressLine,
+    event.venue.city,
+    event.venue.state,
+    event.venue.country,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <div className="container-page py-8">
@@ -73,10 +83,20 @@ export function EventDetailsPage() {
             <span>{formatEventTimeRange(event.startDate, event.endDate, event.timezone)}</span>
           </p>
         )}
-        <p className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-violet-600" aria-hidden="true" />
+        <p className="flex items-start gap-2">
+          <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" aria-hidden="true" />
           <span>
-            {event.venue.name}, {event.venue.city}, {event.venue.state}
+            <span className="font-semibold text-navy-950">{event.venue.name}</span>
+            {venueAddress ? `, ${venueAddress}` : ''}
+          </span>
+        </p>
+        <p className="flex items-center gap-2">
+          <Building2 className="h-5 w-5 text-violet-600" aria-hidden="true" />
+          <span>
+            Organized by{' '}
+            <span className="font-semibold text-navy-950">
+              {event.organizer.organizationName}
+            </span>
           </span>
         </p>
       </div>
@@ -90,35 +110,37 @@ export function EventDetailsPage() {
 
       <div className="mt-8">
         <h2 className="text-xl font-bold text-navy-950 mb-4">Tickets</h2>
-        <div className="space-y-3">
-          {event.ticketTypes.map((ticket) => (
-            <div
-              key={ticket._id}
-              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4"
-            >
-              <div>
-                <p className="font-bold text-navy-950">{ticket.name}</p>
-                {ticket.description && (
-                  <p className="text-sm text-slate-600">{ticket.description}</p>
-                )}
+        {event.ticketTypes.length === 0 ? (
+          <p className="text-sm text-slate-600">No ticket tiers are available right now.</p>
+        ) : (
+          <div className="space-y-3">
+            {event.ticketTypes.map((ticket) => (
+              <div
+                key={ticket._id}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4"
+              >
+                <div>
+                  <p className="font-bold text-navy-950">{ticket.name}</p>
+                  {ticket.description && (
+                    <p className="text-sm text-slate-600">{ticket.description}</p>
+                  )}
+                </div>
+                <div className="shrink-0 text-right">
+                  <PriceDisplay amount={ticket.price} currency={ticket.currency} size="md" />
+                  <p className="text-xs text-slate-500">
+                    {ticket.available} available
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <PriceDisplay amount={ticket.price} currency={ticket.currency} size="md" />
-                <p className="text-xs text-slate-500">
-                  {ticket.available} available
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-8">
         <Button
-          onClick={() => {
-            window.location.href = `/checkout/${slug}`;
-          }}
-          disabled={event.isSoldOut}
+          onClick={() => navigate(`/checkout/${encodeURIComponent(event.slug)}`)}
+          disabled={event.isSoldOut || event.ticketTypes.length === 0}
         >
           {event.isSoldOut ? 'Sold out' : 'Get tickets'}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

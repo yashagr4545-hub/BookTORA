@@ -30,6 +30,22 @@ export const listFeaturedEvents = catchAsync(async (req, res) => {
 });
 
 /**
+ * GET /api/events/categories
+ * Category counts for published, upcoming events (home page category cards).
+ */
+export const listEventCategories = catchAsync(async (req, res) => {
+  const categories = await eventService.listPublicCategoryCounts();
+  const total = categories.reduce((sum, item) => sum + item.count, 0);
+
+  return sendResponse(res, {
+    statusCode: 200,
+    message: 'Event categories fetched',
+    data: categories,
+    meta: { total },
+  });
+});
+
+/**
  * GET /api/events/:slug
  */
 export const getEventBySlug = catchAsync(async (req, res) => {

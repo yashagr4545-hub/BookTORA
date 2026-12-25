@@ -207,6 +207,36 @@ describe('Public events API used by checkout (Phase 5)', () => {
     expect(badLimit.status).toBe(400);
   });
 
+  it('returns category counts from published upcoming events only', async () => {
+    await createEvent(organizer._id, { slug: 'count-music-one', category: 'MUSIC' });
+    await createEvent(organizer._id, { slug: 'count-music-two', category: 'MUSIC' });
+    await createEvent(organizer._id, { slug: 'count-tech-one', category: 'TECH' });
+    await createEvent(organizer._id, { slug: 'count-draft', category: 'MUSIC', status: 'DRAFT' });
+    await createEvent(organizer._id, {
+      slug: 'count-past',
+      category: 'FOOD',
+      startDate: new Date(Date.now() - 2 * day),
+      endDate: new Date(Date.now() - 2 * day + hour),
+      ticketTypes: [
+        makeTier({
+          name: 'General',
+          price: 1000,
+          quantityTotal: 5,
+          salesStartAt: new Date(Date.now() - 10 * day),
+          salesEndAt: new Date(Date.now() - 3 * day),
+        }),
+      ],
+    });
+
+    const res = await request(app).get('/api/events/categories');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([
+      { category: 'MUSIC', count: 2 },
+      { category: 'TECH', count: 1 },
+    ]);
+    expect(res.body.meta).toEqual({ total: 3 });
+  });
+
   it('returns 404 for missing or non-published events and 400 for invalid input', async () => {
     await createEvent(organizer._id, { slug: 'hidden-draft', status: 'DRAFT' });
 

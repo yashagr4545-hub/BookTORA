@@ -2,6 +2,8 @@ import { ApiError, apiGet } from './api';
 import {
   DEFAULT_EVENTS_PAGE_SIZE,
   type EventCategory,
+  type EventCategoryCount,
+  type EventCategoryListResult,
   type EventDetailResult,
   type EventDetails,
   type EventListResult,
@@ -14,6 +16,7 @@ import {
  * Typed event service based on docs/API_SPECIFICATION.md §2.3:
  *   GET /events
  *   GET /events/featured
+ *   GET /events/categories
  *   GET /events/:slug
  *
  * All event data comes from the BOOKTORA API and MongoDB. There is no sample
@@ -63,6 +66,16 @@ export async function getFeaturedEvents(limit = 4): Promise<{ events: EventSumma
     limit,
   });
   return { events: normalizeListPayload(envelope.data) };
+}
+
+export async function getEventCategories(): Promise<EventCategoryListResult> {
+  const envelope = await apiGet<EventCategoryCount[]>('/events/categories');
+  const categories = Array.isArray(envelope.data) ? envelope.data : [];
+  const total =
+    typeof envelope.meta?.total === 'number'
+      ? envelope.meta.total
+      : categories.reduce((sum, item) => sum + item.count, 0);
+  return { categories, total };
 }
 
 export async function getEventBySlug(slug: string): Promise<EventDetailResult> {

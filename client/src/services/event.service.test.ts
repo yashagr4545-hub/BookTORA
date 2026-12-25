@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ApiError } from './api';
 import {
   getEventBySlug,
+  getEventCategories,
   getEvents,
   getFeaturedEvents,
   getRelatedEvents,
@@ -70,6 +71,19 @@ describe('event service (real API only)', () => {
     const featured = await getFeaturedEvents(3);
     expect(getSpy).toHaveBeenCalledWith('/events/featured', { params: { limit: 3 } });
     expect(featured.events).toHaveLength(1);
+
+    getSpy.mockResolvedValueOnce({
+      data: {
+        success: true,
+        message: 'Event categories fetched',
+        data: [{ category: 'MUSIC', count: 2 }],
+        meta: { page: 1, limit: 12, total: 2, totalPages: 1 },
+      },
+    } as never);
+    const categoryResult = await getEventCategories();
+    expect(getSpy).toHaveBeenCalledWith('/events/categories', { params: undefined });
+    expect(categoryResult.categories).toEqual([{ category: 'MUSIC', count: 2 }]);
+    expect(categoryResult.total).toBe(2);
 
     getSpy.mockResolvedValueOnce({
       data: { success: true, message: 'Events fetched', data: [summary] },

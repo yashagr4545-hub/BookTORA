@@ -105,6 +105,16 @@ export interface EventQueryParams {
   limit?: number;
 }
 
+export interface EventCategoryCount {
+  category: EventCategory;
+  count: number;
+}
+
+export interface EventCategoryListResult {
+  categories: EventCategoryCount[];
+  total: number;
+}
+
 export interface EventListResult {
   events: EventSummary[];
   meta: PaginationMeta;

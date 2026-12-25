@@ -196,6 +196,7 @@ Errors: `401` generic "Invalid email or password"; `403` "Account is disabled".
 |---|---|---|---|
 | GET | `/api/events` | Public | List/search published events |
 | GET | `/api/events/featured` | Public | Featured upcoming published events (home page) |
+| GET | `/api/events/categories` | Public | Published upcoming event counts per category (home page) |
 | GET | `/api/events/:slug` | Public | Published event details with tiers and organizer summary |
 | POST | `/api/events` | Organizer | Create a draft event |
 | PATCH | `/api/events/:id` | Organizer (owner) / Admin | Update event or tiers according to status rules |
@@ -207,6 +208,8 @@ Errors: `401` generic "Invalid email or password"; `403` "Account is disabled".
 **GET `/api/events`** query params:
 `q`, `category`, `city`, `dateFrom`, `dateTo`, `priceMin`, `priceMax`, `free` (`true`), `sort` (`startDate`, `-startDate`, `price`, `-price`, `-rating`, `-createdAt`), `page`, `limit`.
 Only `status: PUBLISHED` events are returned; `dateTo` in the past does not include cancelled events. Default sort `startDate` ascending; past events excluded unless `includePast=true` (not needed in Phase 1).
+
+**GET `/api/events/categories`** returns only categories that have at least one published, upcoming event, in the standard category order, with counts derived from MongoDB. Response: `200 { "success": true, "message": "Event categories fetched", "data": [{ "category": "MUSIC", "count": 2 }], "meta": { "total": 3 } }`.
 
 ```json
 // 200 Response (list item)

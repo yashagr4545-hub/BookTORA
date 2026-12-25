@@ -1,5 +1,5 @@
 import { env } from '../config/env.js';
-import { EVENT_STATUSES } from '../config/constants.js';
+import { EVENT_CATEGORIES, EVENT_CATEGORY_VALUES, EVENT_STATUSES } from '../config/constants.js';
 import { Event, Organizer } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { buildMeta } from '../utils/pagination.js';
@@ -183,6 +183,20 @@ export async function listPublicEvents({ query = {} } = {}) {
     events: paged.map((item) => item.summary),
     meta: buildMeta({ page, limit, total }),
   };
+}
+
+export async function listPublicCategoryCounts() {
+  const now = new Date();
+  const rows = await Event.aggregate([
+    { $match: { status: EVENT_STATUSES.PUBLISHED, startDate: { $gt: now } } },
+    { $group: { _id: '$category', count: { $sum: 1 } } },
+  ]);
+  const counts = new Map(rows.map((row) => [row._id, row.count]));
+  return EVENT_CATEGORY_VALUES.filter(
+    (category) => category !== EVENT_CATEGORIES.OTHER && counts.has(category)
+  )
+    .concat(counts.has(EVENT_CATEGORIES.OTHER) ? [EVENT_CATEGORIES.OTHER] : [])
+    .map((category) => ({ category, count: counts.get(category) }));
 }
 
 export async function listFeaturedEvents({ limit = 4 } = {}) {
