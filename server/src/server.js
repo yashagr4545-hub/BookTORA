@@ -19,7 +19,7 @@ async function start() {
 
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(env.PORT, () => {
+    server.listen(env.PORT, '0.0.0.0', () => {
       server.off('error', reject);
       resolve();
     });
